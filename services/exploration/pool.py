@@ -194,6 +194,10 @@ class ExplorationPool:
     def __init__(self, root, *, count, seeds, worker_config, worker_factory=Worker):
         self.root = Path(root)
         self.count = slot_count(count)
+        assigned = os.environ.get('RAX_EXPLORATION_GPUS')
+        self.slot_gpus = assigned.split(',') if assigned else []
+        if self.slot_gpus and len(self.slot_gpus) != self.count:
+            raise ValueError('Expected one GPU per exploration environment')
         self.seeds = tuple(seeds)
         self.episode_closed = None  # Called with the episode ID of each episode as it closes.
         # Seeds are per-episode layouts; a long budget cycles through the collection.
@@ -288,6 +292,8 @@ class ExplorationPool:
                 self._finish(env_id)
                 config = {**self.worker_config, 'seed': row['seed'], 'env_id': env_id,
                           'episode': row['episode'], 'root': str(self.root / f'episode-{row["episode"]:03d}')}
+                if self.slot_gpus:
+                    config['sim_gpu'] = self.slot_gpus[env_id]
                 with self._lock:
                     if self.state['sealed']:
                         raise RuntimeError('Exploration shut down during startup')

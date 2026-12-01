@@ -327,6 +327,10 @@ class SimulatorProcess:
             "--episode-timeout-seconds",
             str(episode_timeout_seconds),
         ]
+        gpu_indices = os.environ.get("RAX_KIT_GPU_INDICES")
+        if gpu_indices:
+            gpu_index = int(json.loads(gpu_indices)[str(sim_gpu)])
+            command.append(f"--kit_args=--/renderer/activeGpu={gpu_index} --/renderer/multiGpu/enabled=false")
         if self.enable_depth if enable_depth is None else enable_depth:
             command.append("--camera-depth")
         if (

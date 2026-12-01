@@ -311,7 +311,7 @@ def provision_trial_demonstration(
                     "OpenCV could not decode the demonstration clip"
                 )
         try:
-            if context_kind == "completion_sequence" and capture is not None:
+            if context_kind == "completion_sequence" and capture is not None: # 取帧代码
                 frames = staging / "frames"
                 frames.mkdir(mode=0o700)
                 while True:
