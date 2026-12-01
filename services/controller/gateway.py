@@ -95,7 +95,7 @@ class Gateway:
                         "items": {"type": "object"}},
                     "max_tokens": {"type": "integer", "minimum": 1, "maximum": 16384},
                     "temperature": {"type": "number", "minimum": 0, "maximum": 2},
-                    "response_format": {"type": "object", "description": "text, json_object, or json_schema with {name, strict, schema}."},
+                    "response_format": {"type": "object", "description": "text, json_object, or json_schema with {name, strict, schema}."}, # 定义参数，回复格式为 text, json_object, or json_schema
                     "tools": {"type": "array", "maxItems": 64, "items": {"type": "object"},
                         "description": "Client function declarations: {type: function, function: {name, description, parameters, strict?}}."},
                     "tool_choice": {"oneOf": [{"type": "string", "enum": ["auto", "none", "required"]}, {"type": "object"}],
@@ -243,7 +243,7 @@ class Gateway:
                 self.on_success()
         else:
             raise PermissionError("Tool is outside controller capabilities")
-        result = {"content": [{"type": "text", "text": json.dumps(value, allow_nan=False)}, *images]}
+        result = {"content": [{"type": "text", "text": json.dumps(value, allow_nan=False)}, *images]} # MCP 封装 gateway.py
         self.stage = 'response_recording'
         self._audit({"event": "mcp_result", "tool": name, "result": result})
         return result

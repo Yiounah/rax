@@ -73,7 +73,7 @@ def tool_definitions():
              "actions": {"type": "array", "minItems": 1, "maxItems": MAX_ACTION_ROWS,
                          "items": {"type": "array", "items": {"type": "number", "minimum": -1, "maximum": 1},
                                    "minItems": TK.ACTION_DIM, "maxItems": TK.ACTION_DIM}}}}},
-        {"name": PIXEL_TO_POSITION, "description": (
+        {"name": PIXEL_TO_POSITION, "description": ( # 坐标转换
             "Back-project 1..32 pixels of the current observation's depth images into world-frame points "
             "(metres), using each camera's calibration. Pass the observation's step_id."),
          "inputSchema": {"type": "object", "required": ["observation_step_id", "selections"],
@@ -142,7 +142,7 @@ def quaternion_matrix(q_wxyz):
 
 
 def pixel_to_world(depth_m, intrinsics, pose, u, v, radius=1):
-    """Back-project one pixel of a linear-depth image into the world frame.
+    """Back-project one pixel of a linear-depth image into the world frame. 将线性深度图像中的一个像素反投影到世界坐标系中
 
     MuJoCo cameras look down their -Z axis with +Y up (OpenGL); the images are upright (row 0 at the
     top). Depth is distance along the optical axis (robosuite's get_real_depth_map). Uses the median
@@ -150,16 +150,16 @@ def pixel_to_world(depth_m, intrinsics, pose, u, v, radius=1):
     """
     depth = np.asarray(depth_m, dtype=np.float64)
     height, width = depth.shape[:2]
-    reject_unless(0 <= u < width and 0 <= v < height, f"pixel ({u}, {v}) outside {width}x{height}")
-    iu, iv = int(round(u)), int(round(v))
-    window = depth[max(0, iv - radius):iv + radius + 1, max(0, iu - radius):iu + radius + 1]
-    valid = window[np.isfinite(window) & (window > 0)]
+    reject_unless(0 <= u < width and 0 <= v < height, f"pixel ({u}, {v}) outside {width}x{height}") 
+    iu, iv = int(round(u)), int(round(v)) # 把像素坐标 (u, v) 四舍五入成数组索引。`u` 是列，`v` 是行
+    window = depth[max(0, iv - radius):iv + radius + 1, max(0, iu - radius):iu + radius + 1] # 获取以 (u, v) 为中心的 (2r+1)^2 窗口内的深度值
+    valid = window[np.isfinite(window) & (window > 0)] # 只保留有限且大于零的深度。窗口内没有有效深度时返回失败。
     if valid.size == 0:
         return {"valid": False, "reason": "no valid depth near the pixel"}
-    z = float(np.median(valid))
-    K = np.asarray(intrinsics["matrix"], dtype=np.float64)
-    point_camera = np.array([(u - K[0, 2]) / K[0, 0] * z, -(v - K[1, 2]) / K[1, 1] * z, -z])
-    point = quaternion_matrix(pose["quaternion_wxyz"]) @ point_camera + np.asarray(pose["position_m"], dtype=np.float64)
+    z = float(np.median(valid)) # 用有效深度的中位数作为沿相机光轴的深度 z
+    K = np.asarray(intrinsics["matrix"], dtype=np.float64)  # 相机内参矩阵
+    point_camera = np.array([(u - K[0, 2]) / K[0, 0] * z, -(v - K[1, 2]) / K[1, 1] * z, -z]) # 将深度 z 转换为相机坐标系中的三维点
+    point = quaternion_matrix(pose["quaternion_wxyz"]) @ point_camera + np.asarray(pose["position_m"], dtype=np.float64) # 将相机坐标系中的三维点转换为世界坐标系中的三维点
     return {"valid": True, "position_m": point.tolist(), "depth_m": z, "frame": "world",
             "depth_spread_m": float(valid.max() - valid.min())}
 

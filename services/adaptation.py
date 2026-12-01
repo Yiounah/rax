@@ -42,7 +42,7 @@ def source_trial(config):
     return source, original
 
 
-def import_source(config, workspace, home):
+def import_source(config, workspace, home): # 导入源试
     """Copy the transfer package into this trial; returns the conversation to resume, if any."""
     if not config.adaptation_source:
         return None

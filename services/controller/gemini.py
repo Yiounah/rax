@@ -17,7 +17,7 @@ import urllib.request
 
 from .billing import MAX_PRICE
 
-MODEL = "google/gemini-3.8-flash"
+MODEL = "google/gemini-3.8-flash"  # 这里是常量
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_IMAGE_TOTAL_BYTES = 8 * 1024 * 1024

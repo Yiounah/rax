@@ -5,7 +5,7 @@ from .gemini import GeminiRouter, load_key
 def perception_router(config, *, key_file=None):
     if not config.external_perception:
         return None
-    if config.external_perception_provider == 'basal-gemini-cli':
+    if config.external_perception_provider == 'basal-gemini-cli':  # 使用 basal-gemini-cli 作为外部感知提供者
         from .basal_gemini_cli import BasalGeminiCliRouter
         return BasalGeminiCliRouter()
     if config.external_perception_provider == 'codex-account':
